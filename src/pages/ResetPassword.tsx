@@ -37,6 +37,9 @@ import {
   ArrowRight,
   Shield,
   CheckCircle2,
+  Eye,
+  EyeOff,
+  AlertCircle,
 
 } from "lucide-react";
 
@@ -89,6 +92,16 @@ const ResetPassword = () => {
   const [
     isLoading,
     setIsLoading,
+  ] = useState(false);
+
+  const [
+    showPassword,
+    setShowPassword,
+  ] = useState(false);
+
+  const [
+    showConfirm,
+    setShowConfirm,
   ] = useState(false);
 
 
@@ -166,17 +179,22 @@ const ResetPassword = () => {
 
       }
 
-      catch (err) {
+      catch (err: any) {
 
         console.error(err);
+
+        const errorMsg =
+          err?.response?.data?.message ||
+          err?.message ||
+          "Could not connect to backend";
 
         toast({
 
           title:
-            "Server Error",
+            "Reset Failed",
 
           description:
-            "Could not connect to backend",
+            errorMsg,
 
           variant:
             "destructive",
@@ -393,7 +411,7 @@ const ResetPassword = () => {
 
                   <Input
 
-                    type="password"
+                    type={showPassword ? "text" : "password"}
 
                     value={password}
 
@@ -405,11 +423,23 @@ const ResetPassword = () => {
 
                     placeholder="Enter new password"
 
-                    className="pl-11 h-12 rounded-2xl"
+                    className="pl-11 pr-11 h-12 rounded-2xl"
 
                     required
 
                   />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
 
                 </div>
 
@@ -434,7 +464,7 @@ const ResetPassword = () => {
 
                   <Input
 
-                    type="password"
+                    type={showConfirm ? "text" : "password"}
 
                     value={confirm}
 
@@ -446,11 +476,23 @@ const ResetPassword = () => {
 
                     placeholder="Confirm password"
 
-                    className="pl-11 h-12 rounded-2xl"
+                    className="pl-11 pr-11 h-12 rounded-2xl"
 
                     required
 
                   />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm(!showConfirm)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {showConfirm ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
 
                 </div>
 
@@ -485,23 +527,27 @@ const ResetPassword = () => {
               </div>
 
 
-              {/* PASSWORD MATCH */}
+              {/* PASSWORD MATCH STATUS */}
 
-              {
-
-                confirm.length > 0 && (
-
-                  <div className="flex items-center gap-2 text-sm text-green-600">
-
-                    <CheckCircle2 className="h-4 w-4" />
-
-                    Passwords match successfully
-
-                  </div>
-
-                )
-
-              }
+              {confirm.length > 0 && password.length > 0 && (
+                <div className={`flex items-center gap-2 text-sm ${
+                  password === confirm
+                    ? "text-green-600"
+                    : "text-red-600"
+                }`}>
+                  {password === confirm ? (
+                    <>
+                      <CheckCircle2 className="h-4 w-4" />
+                      Passwords match successfully
+                    </>
+                  ) : (
+                    <>
+                      <AlertCircle className="h-4 w-4" />
+                      Passwords do not match
+                    </>
+                  )}
+                </div>
+              )}
 
 
               {/* BUTTON */}

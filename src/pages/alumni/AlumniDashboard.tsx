@@ -6,7 +6,6 @@ import {
 import api from "@/utils/api";
 import { Header } from "@/components/layout/Header";
 import { StatsCard } from "@/components/common/StatsCard";
-import { ContributionBadge } from "@/components/common/ContributionBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +15,7 @@ import { getSocket } from "@/socket";
 import { useAuth } from "@/contexts/AuthContext";
 
 import {
-  Users, Briefcase, Calendar, Trophy, MessageSquare, Star, Plus,
+  Users, Briefcase, Calendar, Trophy, MessageSquare, Plus,
   GraduationCap, Bell, Loader2, RefreshCcw, Brain, ShieldCheck,
   TrendingUp, Activity, Sparkles, ArrowRight, Target, Clock,
 } from "lucide-react";
@@ -264,7 +263,6 @@ const AlumniDashboard = () => {
                 </div>
 
                 <div className="flex flex-col items-center gap-4">
-                  <ContributionBadge points={alumniStats.contributionScore} size="lg" />
                   <Button variant="secondary" onClick={refreshDashboard} className="rounded-2xl">
                     {refreshing
                       ? <Loader2 className="h-4 w-4 animate-spin mr-2" />
@@ -310,16 +308,6 @@ const AlumniDashboard = () => {
             </Link>
           ))}
 
-          <Link to="/premium">
-            <Card className="rounded-3xl bg-gradient-to-r from-yellow-500 to-orange-500 text-white border-0 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]">
-              <CardContent className="p-6 text-center">
-                <div className="h-16 w-16 rounded-3xl bg-white/20 flex items-center justify-center mx-auto mb-4">
-                  <Star className="h-8 w-8" />
-                </div>
-                <h2 className="font-bold text-lg">Premium</h2>
-              </CardContent>
-            </Card>
-          </Link>
         </div>
 
 

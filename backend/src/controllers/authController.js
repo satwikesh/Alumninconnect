@@ -1217,7 +1217,7 @@ const forgotPassword =
           success: false,
 
           message:
-            "Identifier is required",
+            "Email or username is required",
 
         });
 
@@ -1227,8 +1227,10 @@ const forgotPassword =
       const user =
         await User.findOne({
 
-          identifier:
-            cleanIdentifier,
+          $or: [
+            { identifier: cleanIdentifier },
+            { email: cleanIdentifier }
+          ]
 
         });
 
@@ -1240,7 +1242,7 @@ const forgotPassword =
           success: false,
 
           message:
-            "User not found",
+            "Username or email not found. Please enter a valid username or email.",
 
         });
 
@@ -1253,7 +1255,7 @@ const forgotPassword =
 
       await saveOtpRequest(
 
-        cleanIdentifier,
+        user.email,
         otp
 
       );
@@ -1338,8 +1340,10 @@ const resendOtp =
       const user =
         await User.findOne({
 
-          identifier:
-            cleanIdentifier,
+          $or: [
+            { identifier: cleanIdentifier },
+            { email: cleanIdentifier }
+          ]
 
         });
 
@@ -1351,7 +1355,7 @@ const resendOtp =
           success: false,
 
           message:
-            "User not found",
+            "Username or email not found. Please enter a valid username or email.",
 
         });
 
@@ -1364,7 +1368,7 @@ const resendOtp =
 
       await saveOtpRequest(
 
-        cleanIdentifier,
+        user.email,
         otp
 
       );
@@ -1443,10 +1447,43 @@ const verifyOtp =
       } = req.body;
 
 
+      const cleanIdentifier =
+        identifier
+          ?.trim()
+          .toLowerCase();
+
+
+      // Find user by identifier (email or username)
+      const user =
+        await User.findOne({
+
+          $or: [
+            { identifier: cleanIdentifier },
+            { email: cleanIdentifier }
+          ]
+
+        });
+
+
+      if (!user) {
+
+        return res.status(404).json({
+
+          success: false,
+
+          message:
+            "User not found",
+
+        });
+
+      }
+
+
+      // Verify OTP using the user's email
       const result =
         await validateOtpRequest(
 
-          identifier,
+          user.email,
           otp
 
         );
@@ -1515,10 +1552,43 @@ const resetPassword =
       } = req.body;
 
 
+      const cleanIdentifier =
+        identifier
+          ?.trim()
+          .toLowerCase();
+
+
+      // Find user by identifier (email or username)
+      const user =
+        await User.findOne({
+
+          $or: [
+            { identifier: cleanIdentifier },
+            { email: cleanIdentifier }
+          ]
+
+        }).select("+password");
+
+
+      if (!user) {
+
+        return res.status(404).json({
+
+          success: false,
+
+          message:
+            "User not found",
+
+        });
+
+      }
+
+
+      // Verify OTP using the user's email
       const result =
         await validateOtpRequest(
 
-          identifier,
+          user.email,
           otp
 
         );
@@ -1532,29 +1602,6 @@ const resetPassword =
 
           message:
             result.reason,
-
-        });
-
-      }
-
-
-      const user =
-        await User.findOne({
-
-          identifier:
-            identifier.toLowerCase(),
-
-        }).select("+password");
-
-
-      if (!user) {
-
-        return res.status(404).json({
-
-          success: false,
-
-          message:
-            "User not found",
 
         });
 
@@ -1597,7 +1644,7 @@ const resetPassword =
       await OtpRequest.deleteOne({
 
         identifier:
-          identifier.toLowerCase(),
+          user.email.toLowerCase(),
 
       });
 

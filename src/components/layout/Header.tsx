@@ -191,14 +191,6 @@ export const Header = () => {
                   </Link>
                 </DropdownMenuItem>
 
-                {user.role === "alumni" && (
-                  <DropdownMenuItem asChild>
-                    <Link to="/alumni/fundraising">
-                      <Award className="mr-2 h-4 w-4" /> Fundraising Hub
-                    </Link>
-                  </DropdownMenuItem>
-                )}
-
                 <DropdownMenuSeparator />
 
                 <DropdownMenuItem onClick={handleLogout} className="text-red-500">

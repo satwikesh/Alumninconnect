@@ -143,10 +143,6 @@ const AlumniChatPage = lazy(() =>
   import("@/pages/alumni/AlumniChatPage")
 );
 
-const FundraisingHub = lazy(() =>
-  import("@/pages/alumni/FundraisingHub")
-);
-
 const StudentsDirectory = lazy(() =>
   import("@/pages/alumni/StudentsDirectory")
 );
@@ -165,10 +161,6 @@ const CreateEventPage = lazy(() =>
 
 const AlumniMentorshipPage = lazy(() =>
   import("@/pages/alumni/AlumniMentorshipPage")
-);
-
-const ApplicationsPage = lazy(() =>
-  import("@/pages/alumni/ApplicationsPage")
 );
 
 
@@ -562,15 +554,6 @@ const AppContent = () => {
         />
 
         <Route
-          path="/alumni/fundraising"
-          element={
-            <ProtectedRoute allowedRoles={["alumni"]}>
-              <FundraisingHub />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
           path="/alumni/students-directory"
           element={
             <ProtectedRoute allowedRoles={["alumni"]}>
@@ -611,15 +594,6 @@ const AppContent = () => {
           element={
             <ProtectedRoute allowedRoles={["alumni"]}>
               <GuidanceRequestsPage />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/alumni/applications"
-          element={
-            <ProtectedRoute allowedRoles={["alumni"]}>
-              <ApplicationsPage />
             </ProtectedRoute>
           }
         />

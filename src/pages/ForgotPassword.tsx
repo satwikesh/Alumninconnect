@@ -64,10 +64,14 @@ const ForgotPassword = () => {
   // STATES
   // ========================================
   const [
-    identifier,
-    setIdentifier,
-  ] = useState("");
+    inputType,
+    setInputType,
+  ] = useState<"email" | "username">("email");
 
+  const [
+    value,
+    setValue,
+  ] = useState("");
 
   const [
     isLoading,
@@ -98,7 +102,7 @@ const ForgotPassword = () => {
       try {
 
         // VALIDATION
-        if (!identifier.trim()) {
+        if (!value.trim()) {
 
           toast({
 
@@ -106,7 +110,7 @@ const ForgotPassword = () => {
               "Missing Field",
 
             description:
-              "Please enter your email or username",
+              `Please enter your ${inputType}`,
 
             variant:
               "destructive",
@@ -117,9 +121,7 @@ const ForgotPassword = () => {
 
         }
 
-
         setIsLoading(true);
-
 
         // ====================================
         // API CALL
@@ -131,7 +133,7 @@ const ForgotPassword = () => {
 
             {
 
-              identifier,
+              identifier: value.trim(),
 
             }
 
@@ -139,7 +141,6 @@ const ForgotPassword = () => {
 
 
         // apiPost will throw on non-success responses
-
 
         // ====================================
         // SUCCESS
@@ -166,7 +167,7 @@ const ForgotPassword = () => {
 
             state: {
 
-              identifier,
+              identifier: value.trim(),
 
             },
 
@@ -176,22 +177,47 @@ const ForgotPassword = () => {
 
       }
 
-      catch (error) {
+      catch (error: any) {
 
         console.log(error);
 
-        toast({
+        const errorMsg =
+          error?.response?.data?.message ||
+          error?.message ||
+          "Unable to process request";
 
-          title:
-            "Server Error",
+        if (
+          errorMsg.toLowerCase().includes("not found")
+        ) {
 
-          description:
-            "Unable to connect to backend server",
+          toast({
 
-          variant:
-            "destructive",
+            title:
+              "User Not Found",
 
-        });
+            description:
+              "Username or email not found. Please enter a valid username or email.",
+
+            variant:
+              "destructive",
+
+          });
+
+        } else {
+
+          toast({
+
+            title:
+              "Error",
+
+            description: errorMsg,
+
+            variant:
+              "destructive",
+
+          });
+
+        }
 
       }
 
@@ -340,7 +366,46 @@ const ForgotPassword = () => {
                 className="space-y-6"
               >
 
-                {/* EMAIL / USERNAME */}
+                {/* SELECTION TABS */}
+                <div className="flex gap-3 p-1 bg-muted rounded-2xl">
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInputType("email");
+                      setValue("");
+                    }}
+                    className={`flex-1 py-3 px-4 rounded-xl font-semibold transition-all duration-200 ${
+                      inputType === "email"
+                        ? "bg-primary text-white shadow-lg"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+
+                    Email Address
+
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setInputType("username");
+                      setValue("");
+                    }}
+                    className={`flex-1 py-3 px-4 rounded-xl font-semibold transition-all duration-200 ${
+                      inputType === "username"
+                        ? "bg-primary text-white shadow-lg"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+
+                    Username
+
+                  </button>
+
+                </div>
+
+                {/* INPUT FIELD */}
                 <div className="space-y-3">
 
                   <Label
@@ -348,7 +413,10 @@ const ForgotPassword = () => {
                     className="text-sm font-semibold"
                   >
 
-                    Email or Username
+                    {inputType === "email"
+                      ? "Enter Your Email"
+                      : "Enter Your Username"
+                    }
 
                   </Label>
 
@@ -359,11 +427,15 @@ const ForgotPassword = () => {
 
                     <Input
                       id="identifier"
-                      type="text"
-                      placeholder="Enter email or username"
-                      value={identifier}
+                      type={inputType === "email" ? "email" : "text"}
+                      placeholder={
+                        inputType === "email"
+                          ? "your.email@example.com"
+                          : "your.username"
+                      }
+                      value={value}
                       onChange={(e) =>
-                        setIdentifier(
+                        setValue(
                           e.target.value
                         )
                       }
